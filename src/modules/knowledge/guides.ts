@@ -4,12 +4,12 @@
  * credits re-deriving well-known procedures. Each guide is verified against the
  * current tooling (Foundry, Solana/Anza CLI, Anchor) as of 2026-06.
  *
- * The actual guide bodies live in a PRIVATE repo (DerDoPhil/crypto-knowledge-content)
- * and are fetched here at cold-start via the GitHub Contents API — this repo stays
- * open-source (server framework, search/ranking logic, reference tables) while the
- * guide content itself is no longer readable directly on GitHub.
+ * Guide bodies ship with this repo (guides-data.ts, snapshot of the content repo).
+ * Optionally the live DerDoPhil/crypto-knowledge-content repo is read at cold-start
+ * when GITHUB_CONTENT_TOKEN is set; failures fall back to the bundled snapshot.
  */
 import { fetchJson } from "../../core/http.js";
+import { BUNDLED_GUIDES } from "./guides-data.js";
 
 export interface GuideStep {
   title: string;
@@ -31,21 +31,30 @@ export interface Guide {
 
 const CONTENT_REPO_URL = "https://api.github.com/repos/DerDoPhil/crypto-knowledge-content/contents/guides.json";
 
-async function fetchGuidesFromPrivateRepo(): Promise<Record<string, Guide>> {
+/**
+ * Loads the guides. Primary source: the bundled snapshot (always available).
+ * If GITHUB_CONTENT_TOKEN is set, the live content repo is tried first so content
+ * edits there still go live without a redeploy — any failure (expired token, 401,
+ * network) falls back to the bundled snapshot instead of crashing the function.
+ */
+async function loadGuides(): Promise<Record<string, Guide>> {
   const token = process.env.GITHUB_CONTENT_TOKEN;
-  if (!token) {
-    throw new Error(
-      "GITHUB_CONTENT_TOKEN is not set — guide content cannot load. This token must have read-only Contents access to the private DerDoPhil/crypto-knowledge-content repo.",
-    );
+  if (token) {
+    try {
+      const remote = await fetchJson<Record<string, Guide>>(CONTENT_REPO_URL, {
+        headers: {
+          authorization: `Bearer ${token}`,
+          accept: "application/vnd.github.raw+json",
+        },
+      });
+      if (remote && typeof remote === "object" && Object.keys(remote).length > 0) return remote;
+    } catch (err) {
+      console.warn("[guides] content repo unavailable, using bundled snapshot:", (err as Error).message);
+    }
   }
-  return fetchJson<Record<string, Guide>>(CONTENT_REPO_URL, {
-    headers: {
-      authorization: `Bearer ${token}`,
-      accept: "application/vnd.github.raw+json",
-    },
-  });
+  return BUNDLED_GUIDES;
 }
 
-export const GUIDES: Record<string, Guide> = await fetchGuidesFromPrivateRepo();
+export const GUIDES: Record<string, Guide> = await loadGuides();
 
 export const GUIDE_TOPICS = Object.keys(GUIDES);
