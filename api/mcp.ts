@@ -53,14 +53,14 @@ export default async function handler(
   try {
     ensureMcpAccept(req);
 
-    // NFT-holder / x402 gate (no-op unless ACCESS_GATING_ENABLED=true).
+    // Per-caller rate limit only — the tool is free (no payment, no NFT gate).
     const verdict = await enforcer.enforce({
       headers: req.headers,
       body: req.body,
       resourceUrl: `https://${req.headers.host ?? "crypto-knowledge-eight.vercel.app"}/mcp`,
     });
     if (!verdict.allowed) {
-      res.statusCode = verdict.status ?? 402;
+      res.statusCode = verdict.status ?? 429;
       res.setHeader("content-type", "application/json");
       for (const [k, v] of Object.entries(verdict.headers ?? {})) res.setHeader(k, v);
       res.end(JSON.stringify(verdict.body ?? { error: "access denied" }));

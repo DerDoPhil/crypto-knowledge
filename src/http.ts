@@ -79,14 +79,14 @@ const server = http.createServer(async (req, res) => {
       ensureMcpAccept(req);
       const body = req.method === "POST" ? await readBody(req) : undefined;
 
-      // NFT-holder / x402 gate (no-op unless ACCESS_GATING_ENABLED=true).
+      // Per-caller rate limit only — the tool is free (no payment, no NFT gate).
       const verdict = await enforcer.enforce({
         headers: req.headers,
         body,
         resourceUrl: `https://${req.headers.host ?? `localhost:${PORT}`}/mcp`,
       });
       if (!verdict.allowed) {
-        res.writeHead(verdict.status ?? 402, { "content-type": "application/json", ...(verdict.headers ?? {}) });
+        res.writeHead(verdict.status ?? 429, { "content-type": "application/json", ...(verdict.headers ?? {}) });
         res.end(JSON.stringify(verdict.body ?? { error: "access denied" }));
         return;
       }

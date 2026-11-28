@@ -1,5 +1,5 @@
 /**
- * Remove the Normies NFT gate from tool #71 by clearing the predicate's collections.
+ * Remove the NFT gate (Normies/Auditors) from tool #71 by clearing the predicate's collections.
  * Product decision (Philipp, 2026-07-14): the tool is pure x402 pay-per-call, no NFT gate.
  *
  * Reads getCollections/getRequirements first, then setCollections(71, []) to empty it,

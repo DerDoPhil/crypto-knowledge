@@ -10,7 +10,7 @@ import { runSecurityScan } from "../../src/modules/security/tool.js";
  *
  * POST { "chain": "ethereum" | ... | "solana", "address": "0x… | mint" }
  * → uniform envelope { ok, data, warnings, errors }
- * Same access rules as /mcp: x402 payment ($0.01, pay-per-call, no NFT gate).
+ * Free for everyone (no payment, no NFT gate) — only the shared per-caller rate limit applies.
  */
 export const config = { maxDuration: 60 };
 
@@ -32,7 +32,7 @@ export default async function handler(
       ok: true,
       tool: "crypto-knowledge-security",
       usage: 'POST {"chain":"<evm chain or solana>","address":"<token address>"}',
-      access: "$0.01 USDC per request via x402 (X-PAYMENT header) — pay-per-call for everyone, no NFT gate.",
+      access: "FREE — no payment, no API key, no NFT gate.",
     });
     return;
   }
@@ -42,14 +42,14 @@ export default async function handler(
   }
 
   try {
-    // Reuse the exact same gate as /mcp by presenting this call as a gated tools/call.
+    // Same per-caller rate limit as /mcp (no payment).
     const verdict = await enforcer.enforce({
       headers: req.headers,
       body: { method: "tools/call", params: { name: "security" } },
       resourceUrl: `https://${req.headers.host ?? "crypto-knowledge-mcp.vercel.app"}/api/tools/security`,
     });
     if (!verdict.allowed) {
-      json(verdict.status ?? 402, verdict.body ?? { error: "access denied" }, verdict.headers ?? {});
+      json(verdict.status ?? 429, verdict.body ?? { error: "access denied" }, verdict.headers ?? {});
       return;
     }
 

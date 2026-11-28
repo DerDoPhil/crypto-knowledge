@@ -5,7 +5,7 @@ import { getChain } from "../registry/chains.js";
  * Per-call provider selection (product decision 2026-06-30):
  *   open    → public RPC only (limited data, lower limits) — free tier
  *   own_key → caller supplies their OWN Helius/Alchemy key (recommended)
- *   tool    → use the operator's keys (never exposed) — holder/paid tiers only
+ *   tool    → use the operator's keys (never exposed) — free for everyone
  */
 export type ProviderMode = "open" | "own_key" | "tool";
 

@@ -28,15 +28,9 @@ Ethereum, Base, Arbitrum, Polygon, Cronos, ApeChain, Solana.
 
 ## Access
 
-FREE, no payment, no API key: initialize, tools/list, the catalog tool, and list_topics/skill
-within the knowledge tool — on /mcp and on POST /api/tools/knowledge alike.
-The rest of the knowledge tool (ask, get_guide, search, reference) and every other tools/call
-require either a verified Auditors NFT (Ethereum Mainnet — sign a day-bound message, send
-X-Wallet + X-Wallet-Signature headers) or a settled x402 payment ($0.01 USDC on Base per
-request): an unpaid, non-holder call answers HTTP 402 with the exact payment requirements
-(scheme "exact", payTo, asset) plus a holderAccess block describing the NFT-gate path.
-Retry with the X-PAYMENT header, or with the wallet headers; payments are verified and
-settled via the keyless facilitator.
+FREE for everyone: every tool and every action — on /mcp, POST /api/tools/knowledge and
+POST /api/tools/security alike. No payment, no x402, no API key, no NFT gate.
+Only a generous per-caller rate limit applies (HTTP 429 with retry-after when exceeded).
 
 ## Source
 

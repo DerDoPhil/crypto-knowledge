@@ -48,7 +48,7 @@ export function registerCatalogTool(server: McpServer, _ctx: ToolContext): void 
             providerModes: {
               open: "public RPC (free, limited data)",
               own_key: "bring your own Helius/Alchemy key (recommended)",
-              tool: "operator key (gated to NFT holders / paid tier)",
+              tool: "operator key (free)",
             },
             tools: TOOL_CATALOG,
             chains,

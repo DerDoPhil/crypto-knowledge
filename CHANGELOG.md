@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — 2026-11-28: Crypto-Knowledge is completely free — payment and NFT gate removed
+
+Product decision (Philipp): every tool and every action is free for everyone. No x402 payment,
+no Auditors NFT-holder check, no API key.
+
+- `src/access/enforce.ts`: x402 verify/settle and the holder path removed — `enforce()` only
+  applies the per-caller rate limit (429 when exceeded), never 402.
+- `src/access/gate.ts`: single `open` tier (120/min, 20k/day per caller).
+- `src/access/holder.ts`: removed.
+- `api/tools/knowledge.ts`: enforcement removed (back to the 2026-09-20 free version).
+- `api/tools/security.ts`, `api/mcp.ts`, `src/http.ts`: no payment — rate limit only.
+- Manifests: `access` / `pricing` / `io.opensea.access` / SIWE+x402 auth blocks and the
+  `x402` / `normies` / `auditors` / `nft-gated` tags removed, `free` tag added, versions bumped
+  (`crypto-knowledge.json` 1.7.0).
+- Agent-facing texts (skill, quickstart, adoption prompt, llms.txt, skill.md, landing, README)
+  say free for everyone.
+- On-chain: tool #71's predicate still lists the Auditors collection until the owner runs
+  `scripts/clear-gate-71.ts` (needs the creator key — not done from here).
+
 ## Unreleased — 2026-09-24: knowledge tool is gated again — free for Auditors NFT holders
 
 Product decision (Philipp): reverts 2026-09-20 ("free for everyone"). The `knowledge` tool

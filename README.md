@@ -52,24 +52,20 @@ The caller chooses how RPC/data is sourced:
 
 - **`open`** — public RPCs only. Free, but limited data (e.g. no ERC-20 auto-discovery) and lower rate limits.
 - **`own_key`** ⭐ *recommended* — pass your own free `heliusKey` / `alchemyKey`. Best performance, your quota. Keys are used transiently and never stored or logged.
-- **`tool`** — use the operator's keys (never exposed). Reserved for NFT-holders / paid tier when access gating is enabled.
+- **`tool`** — use the operator's keys (never exposed). Free for everyone on the hosted service.
 
 > Get a free key at [helius.dev](https://helius.dev) (Solana) and [alchemy.com](https://alchemy.com) (EVM). The tool will nudge you when you're on a degraded public RPC.
 
 ## Access & monetization (hosted mode)
 
-When `ACCESS_GATING_ENABLED=true` (off by default for local stdio use):
-
-- **Free** — the `catalog` tool, plus `list_topics`/`skill` inside `knowledge`, need no payment on any endpoint (`/mcp` and `POST /api/tools/knowledge`). See `FREE_TOOLS` in `src/access/enforce.ts`.
-- **Holder** — the rest of `knowledge` (`ask`, `get_guide`, `search`, `reference`; ERC-8257 tool #71 on OpenSea) is free for wallets holding >=1 [Auditors](https://opensea.io/collection/auditors) NFT (Ethereum Mainnet): sign a day-bound message and send `X-Wallet` + `X-Wallet-Signature` headers. See `src/access/holder.ts`. (The Normies-gated version of this tier was removed 2026-07-14 — Base can't verify a Mainnet collection on-chain, so the gate now lives on the Mainnet-registered tool #71, not the Base listing.)
-- **Paid** — everything else (including `knowledge` for non-holders) costs \$0.01 USDC per request via [x402](https://x402.org) on Base.
+**Everything is free** (since 2026-11-28): every tool on `/mcp`, `POST /api/tools/knowledge` and `POST /api/tools/security` — no payment, no x402, no API key, no NFT gate. Only a per-caller rate limit (120/min, 20k/day) applies as abuse protection, see `src/access/gate.ts`.
 
 ## Architecture
 
 ```
 agent ──▶ MCP tools (6 modules)
             └─ core: RPC pool · retry/backoff · canonical errors · provider resolver
-            └─ access: sliding-window rate limit · NFT gate
+            └─ access: sliding-window rate limit
           returns ONLY unsigned tx + data → agent signs locally
 ```
 
